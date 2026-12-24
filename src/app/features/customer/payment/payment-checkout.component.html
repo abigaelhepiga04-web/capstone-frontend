@@ -1,0 +1,90 @@
+<section class="checkout-panel">
+  @if (bannerState() === 'mock') {
+    <div class="alert alert-mock" role="status">
+      <div>
+        <strong>Local Mock Checkout Active</strong>
+        <p>
+          Webhook confirmation is required in mock mode before the booking
+          moves to <code>Confirmed</code>.
+        </p>
+        @if (mockSessionId()) {
+          <div class="session-row">
+            <code>{{ mockSessionId() }}</code>
+            <button type="button" (click)="copySessionId()">
+              {{ copied() ? 'Copied' : 'Copy Session ID' }}
+            </button>
+          </div>
+        }
+      </div>
+      <button type="button" (click)="refreshBooking()" [disabled]="loading()">
+        Refresh Status
+      </button>
+    </div>
+  }
+
+  @if (bannerState() === 'success') {
+    <div class="alert alert-success" role="status">
+      <div>
+        <strong>Returned from Checkout</strong>
+        <p>
+          Current booking status:
+          <strong>{{ booking()?.booking_status ?? 'Checking...' }}</strong>
+        </p>
+      </div>
+      <button type="button" (click)="refreshBooking()" [disabled]="loading()">
+        Refresh Status
+      </button>
+    </div>
+  }
+
+  @if (bannerState() === 'cancelled') {
+    <div class="alert alert-cancelled" role="status">
+      <div>
+        <strong>Checkout Cancelled</strong>
+        <p>No payment was completed. You can retry with GCash or Online Banking.</p>
+      </div>
+    </div>
+  }
+
+  @if (booking()?.booking_status === 'Awaiting Payment Confirmation') {
+    <div class="method-picker">
+      <label class="method-option">
+        <input
+          type="radio"
+          name="payMethod"
+          [checked]="selectedMethod() === 'GCash'"
+          (change)="selectedMethod.set('GCash')"
+        />
+        GCash
+      </label>
+
+      <label class="method-option">
+        <input
+          type="radio"
+          name="payMethod"
+          [checked]="selectedMethod() === 'Online Banking'"
+          (change)="selectedMethod.set('Online Banking')"
+        />
+        Online Banking
+      </label>
+
+      <label class="method-option disabled" title="Coming soon">
+        <input type="radio" disabled />
+        PayPal / 50% Deposit (Coming soon)
+      </label>
+
+      <button
+        type="button"
+        class="primary-btn"
+        (click)="startCheckout()"
+        [disabled]="submitting() || !bookingId || !customerEmail"
+      >
+        {{ submitting() ? 'Starting Checkout...' : 'Proceed to Payment' }}
+      </button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <p class="error-text" role="alert">{{ errorMessage() }}</p>
+  }
+</section>

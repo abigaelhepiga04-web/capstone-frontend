@@ -1,0 +1,131 @@
+<main class="container booking-details-page">
+  <div class="booking-header-card">
+    <div class="booking-ref-info">
+      <span class="status-badge confirmed">
+        <i class="fa-solid fa-circle-check"></i> {{ booking()?.['status'] || 'Confirmed' }}
+      </span>
+      <h2>Booking #{{ reference() }}</h2>
+      <p>
+        Confirmation email: {{ booking()?.['customer_email'] || 'Verified via lookup' }}
+      </p>
+    </div>
+    <div class="booking-actions">
+      <button type="button" class="btn secondary" (click)="printPage()">
+        <i class="fa-solid fa-print"></i> Print
+      </button>
+    </div>
+  </div>
+
+  <div class="booking-details-grid">
+    <div class="details-main">
+      <div class="details-card">
+        <h3>Tour Details</h3>
+        <div class="detail-row">
+          <span class="label">Package:</span>
+          <span class="value">{{ booking()?.['package_title'] || 'Tour Package' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Tour Date:</span>
+          <span class="value">{{ booking()?.['tour_date'] || 'TBD' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Guests:</span>
+          <span class="value">{{ booking()?.['guest_count'] || 1 }} Guest(s)</span>
+        </div>
+      </div>
+
+      <div class="details-card">
+        <h3>Pickup &amp; Contact Details</h3>
+        <div class="detail-row">
+          <span class="label">Lead Guest:</span>
+          <span class="value">{{ booking()?.['customer_name'] || 'Guest' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Email:</span>
+          <span class="value">{{ booking()?.['customer_email'] || '—' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Pickup Location:</span>
+          <span class="value">{{ booking()?.['pickup_location'] || 'Cebu City Pickup' }}</span>
+        </div>
+      </div>
+
+      <div class="details-card cancel-tour-card">
+        <h3>Need to cancel your tour?</h3>
+        <p>
+          If you can no longer join your scheduled tour, contact our team to request a cancellation.
+          Cancellation terms may apply.
+        </p>
+        <button type="button" class="btn-cancel-request" (click)="openCancelModal()">
+          <i class="fa-regular fa-comments"></i> Contact Us to Cancel
+        </button>
+      </div>
+    </div>
+
+    <aside class="details-sidebar">
+      <div class="details-card payment-summary">
+        <h3>Payment Summary</h3>
+        <div class="summary-line total">
+          <span>Total Amount</span>
+          <span>₱{{ (booking()?.['total_amount'] ?? 0) | number: '1.2-2' }}</span>
+        </div>
+        <div class="summary-line balance">
+          <span>Payment Status</span>
+          <span>{{ booking()?.['payment_status'] || 'Pending' }}</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div
+  class="cancel-modal-overlay"
+  [class.open]="cancelModalOpen()"
+  (click)="closeCancelModal()"
+>
+  <div class="cancel-modal" (click)="$event.stopPropagation()">
+    <button type="button" class="cancel-modal-close" aria-label="Close" (click)="closeCancelModal()">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <h2>Request Tour Cancellation</h2>
+    <p class="modal-subtext">Choose your preferred contact channel to request a cancellation:</p>
+
+    <div class="cancel-channels">
+      <a href="https://m.me/uncleronstravelandtours" target="_blank" rel="noopener" class="channel-card">
+        <div class="channel-icon facebook"><i class="fa-brands fa-facebook-f"></i></div>
+        <div class="channel-info">
+          <strong>Facebook Messenger</strong>
+          <span>Message our support team directly.</span>
+        </div>
+        <i class="fa-solid fa-chevron-right channel-arrow"></i>
+      </a>
+      <a href="tel:+639123456789" class="channel-card">
+        <div class="channel-icon phone"><i class="fa-solid fa-phone"></i></div>
+        <div class="channel-info">
+          <strong>+63 912 345 6789</strong>
+          <span>Call or text during business hours.</span>
+        </div>
+        <i class="fa-solid fa-chevron-right channel-arrow"></i>
+      </a>
+      <a href="mailto:info@uncleronstravelandtours.com" class="channel-card">
+        <div class="channel-icon email"><i class="fa-solid fa-envelope"></i></div>
+        <div class="channel-info">
+          <strong>info@uncleronstravelandtours.com</strong>
+          <span>Send your cancellation request by email.</span>
+        </div>
+        <i class="fa-solid fa-chevron-right channel-arrow"></i>
+      </a>
+    </div>
+
+    <div class="copy-template-box">
+      <div class="template-header">
+        <span>Copy this message template:</span>
+        <button type="button" class="btn-copy-template" [class.copied]="copied()" (click)="copyTemplate()">
+          <i class="fa-regular fa-copy"></i>
+          <span>{{ copied() ? 'Copied!' : 'Copy' }}</span>
+        </button>
+      </div>
+      <textarea readonly rows="7" [value]="cancelTemplate()"></textarea>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,346 @@
+@if (pkg(); as currentPkg) {
+  <section class="details-page">
+    <div class="container tour-header-bar">
+      <h1 class="tour-page-title">{{ currentPkg.title }}</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a
+          routerLink="/packages"
+          [queryParams]="breadcrumbCategoryParam() ? { category: breadcrumbCategoryParam() } : {}"
+        >
+          {{ currentPkg.categoryLabel }}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span class="current" aria-current="page">{{ currentPkg.title }}</span>
+      </nav>
+
+      <div class="quick-facts" aria-label="Tour highlights">
+        <span><i class="fa-solid fa-camera"></i> FREE GoPro Included</span>
+        <span><i class="fa-solid fa-shield-check"></i> {{ detailContent().paymentPolicy.guarantee }}</span>
+        <span><i class="fa-solid fa-wallet"></i> ₱{{ detailContent().paymentPolicy.downpaymentPerPaxPhp }}/pax DP</span>
+        <span><i class="fa-solid fa-van-shuttle"></i> FREE Hotel/Airport Pickup</span>
+      </div>
+    </div>
+
+    <div class="container details-layout">
+      <div class="details-main">
+        <article class="hero-card">
+          <div class="hero-media">
+            @if (currentPkg.badge) {
+              <span
+                class="badge"
+                [class.new]="currentPkg.badge.variant === 'new'"
+                [class.blue]="currentPkg.badge.variant === 'blue'"
+              >
+                {{ currentPkg.badge.text }}
+              </span>
+            }
+            <img
+              [src]="currentPkg.image"
+              [alt]="currentPkg.title"
+              (error)="onImageError($event)"
+            />
+          </div>
+
+          <div class="hero-meta">
+            <span class="category">{{ currentPkg.categoryLabel }}</span>
+            <h2>Quick Overview</h2>
+            <p class="subtitle">{{ detailContent().summary }}</p>
+
+            <div class="specs">
+              <span><i class="fa-regular fa-clock"></i> {{ currentPkg.duration }}</span>
+              <span><i class="fa-solid fa-users"></i> {{ currentPkg.capacity }}</span>
+              <span class="rate">
+                <strong>{{ formatPhp(activeRatePerPax()) }}</strong>
+                <small>/ pax ({{ guests() }} pax tier)</small>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        @if (detailContent().pricingTiers.length) {
+          <section class="info-card">
+            <h2>Group Pricing Tiers (Click a Tier to Select)</h2>
+            <div class="tiers-grid">
+              @for (tier of detailContent().pricingTiers; track tier.pax) {
+                <button
+                  type="button"
+                  class="tier-chip"
+                  [class.active]="guests() === tier.pax"
+                  (click)="selectTierPax(tier.pax)"
+                >
+                  <strong>{{ tier.label }}</strong>
+                  <span>{{ formatPhp(tier.pricePerPaxPhp) }} / pax</span>
+                </button>
+              }
+            </div>
+            <p class="solo-note">{{ detailContent().soloNote }}</p>
+          </section>
+        }
+
+        <section class="info-card">
+          <h2>Day-by-Day Itinerary</h2>
+          <div class="itinerary-list">
+            @for (day of detailContent().itinerary; track day.day) {
+              <div class="itinerary-item">
+                <div class="day-meta">
+                  <div class="day-pill">{{ day.day }}</div>
+                  @if (day.callTime) {
+                    <span class="call-time">Call: {{ day.callTime }}</span>
+                  }
+                </div>
+                <div>
+                  <h3>{{ day.title }}</h3>
+                  <ul class="stops-list">
+                    @for (stop of day.stops; track stop.label) {
+                      <li>
+                        @if (stop.time) {
+                          <span class="stop-time">{{ stop.time }}:</span>
+                        }
+                        <span>{{ stop.label }}</span>
+                        @if (stop.optional) {
+                          <span class="tag-optional">
+                            Optional{{ stop.optionalPricePhp ? ' · ' + formatPhp(stop.optionalPricePhp) + '/pax' : '' }}
+                          </span>
+                        }
+                        @if (stop.note) {
+                          <span class="stop-note">({{ stop.note }})</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <div class="split-cards">
+          <section class="info-card">
+            <h2>Inclusions</h2>
+            <ul class="policy-list included">
+              @for (inc of detailContent().inclusions; track inc) {
+                <li><i class="fa-solid fa-check"></i> {{ inc }}</li>
+              }
+            </ul>
+          </section>
+
+          <section class="info-card">
+            <h2>Exclusions</h2>
+            <ul class="policy-list excluded">
+              @for (exc of detailContent().exclusions; track exc) {
+                <li><i class="fa-solid fa-circle-minus"></i> {{ exc }}</li>
+              }
+            </ul>
+          </section>
+        </div>
+
+        <section class="info-card policy-card">
+          <h2>Payment, Downpayment &amp; Pickup Policy</h2>
+          <p class="pickup-text">{{ detailContent().pickupInfo }}</p>
+          <ul class="notes-list">
+            <li>
+              <strong>Downpayment:</strong> {{ formatPhp(detailContent().paymentPolicy.downpaymentPerPaxPhp) }}/pax
+              via {{ detailContent().paymentPolicy.methods.join(' or ') }}.
+            </li>
+            <li><strong>Balance:</strong> {{ detailContent().paymentPolicy.balanceTiming }}</li>
+            <li><strong>Cancellation:</strong> {{ detailContent().paymentPolicy.refundPolicy }}</li>
+            @for (note of detailContent().notes; track note) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="booking-card">
+        <span class="booking-eyebrow">Reserve Your Spot</span>
+        <h2>Book This Package</h2>
+        <p class="muted">
+          ₱{{ detailContent().paymentPolicy.downpaymentPerPaxPhp }}/pax DP · {{ detailContent().paymentPolicy.guarantee }}
+        </p>
+
+        <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+          <label>
+            Travel Date
+            <input type="date" [min]="minTravelDate" formControlName="travelDate" />
+            @if (bookingForm.controls.travelDate.touched && bookingForm.controls.travelDate.invalid) {
+              <span class="field-error">Please choose a travel date.</span>
+            }
+          </label>
+
+          <label>
+            Guests ({{ detailContent().pricingTiers.length ? '2 to ' + maxGuests() + ' pax' : '1 to ' + maxGuests() + ' pax' }})
+            <input
+              type="number"
+              [min]="detailContent().pricingTiers.length ? 2 : 1"
+              [max]="maxGuests()"
+              formControlName="guests"
+            />
+            @if (bookingForm.controls.guests.touched && bookingForm.controls.guests.invalid) {
+              <span class="field-error">Select a valid guest count for this package.</span>
+            }
+          </label>
+
+          <label>
+            Downpayment Channel
+            <select formControlName="paymentMethod">
+              <option value="GCash">GCash</option>
+              <option value="BPI">BPI</option>
+            </select>
+          </label>
+
+          <label>
+            Lead Traveler Full Name
+            <input type="text" formControlName="fullName" placeholder="Juan Dela Cruz" />
+            @if (bookingForm.controls.fullName.touched && bookingForm.controls.fullName.invalid) {
+              <span class="field-error">Full name is required.</span>
+            }
+          </label>
+
+          <label>
+            Email Address
+            <input type="email" formControlName="email" placeholder="juan@example.com" />
+            @if (bookingForm.controls.email.touched && bookingForm.controls.email.invalid) {
+              <span class="field-error">Enter a valid email address.</span>
+            }
+          </label>
+
+          <label>
+            Mobile / Contact Number
+            <input type="tel" formControlName="phone" placeholder="+63 917 000 0000" />
+            @if (bookingForm.controls.phone.touched && bookingForm.controls.phone.invalid) {
+              <span class="field-error">Contact number is required.</span>
+            }
+          </label>
+
+          <label>
+            Hotel Pickup / Special Notes
+            <textarea
+              rows="3"
+              formControlName="pickupNotes"
+              placeholder="Hotel name, flight time, or optional add-on requests"
+            ></textarea>
+          </label>
+
+          <div class="summary-box">
+            <div class="summary-line">
+              <span>Rate ({{ guests() }} pax)</span>
+              <strong>{{ formatPhp(activeRatePerPax()) }} / pax</strong>
+            </div>
+            <div class="summary-line">
+              <span>Package Total</span>
+              <strong>{{ formatPhp(estimatedTotal()) }}</strong>
+            </div>
+            <div class="summary-line dp-line">
+              <span>Downpayment Due ({{ bookingForm.controls.paymentMethod.value }})</span>
+              <strong>{{ formatPhp(downpaymentTotal()) }}</strong>
+            </div>
+            <div class="summary-line muted-line">
+              <span>Balance on Tour Day</span>
+              <span>{{ formatPhp(balanceOnTourDay()) }}</span>
+            </div>
+          </div>
+
+          <p class="policy-footnote">
+            {{ detailContent().paymentPolicy.refundPolicy }}
+          </p>
+
+          @if (errorMessage()) {
+            <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+          }
+
+          <button type="submit" class="submit-btn" [disabled]="submitting()">
+            {{ submitting() ? 'Submitting Reservation...' : 'Confirm Booking Request' }}
+          </button>
+        </form>
+      </aside>
+    </div>
+
+    <div class="container review-wrap">
+      <section class="review-card" aria-labelledby="leave-review-heading">
+        <h2 id="leave-review-heading">Leave a Review</h2>
+        <p class="review-subtitle">
+          Share your experience with this tour to help future travelers!
+        </p>
+
+        <form class="review-form" [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+          <div class="review-field">
+            <span class="review-label">Your Rating <em class="req">*</em></span>
+            <div
+              class="star-picker"
+              role="radiogroup"
+              aria-label="Your Rating"
+              (mouseleave)="hoveredRating.set(0)"
+            >
+              @for (star of stars; track star) {
+                <button
+                  type="button"
+                  class="star-btn"
+                  [class.filled]="isStarFilled(star)"
+                  [attr.aria-label]="'Rate ' + star + ' out of 5 stars'"
+                  [attr.aria-checked]="reviewForm.controls.rating.value === star"
+                  role="radio"
+                  (mouseenter)="hoveredRating.set(star)"
+                  (click)="setRating(star)"
+                >
+                  <i [class]="isStarFilled(star) ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+                </button>
+              }
+            </div>
+            @if (reviewForm.controls.rating.touched && reviewForm.controls.rating.invalid) {
+              <span class="field-error">Please select a star rating.</span>
+            }
+          </div>
+
+          <label class="review-field">
+            <span>Booking Number <em class="req">*</em></span>
+            <input
+              type="text"
+              formControlName="bookingNumber"
+              placeholder="e.g. URT-8K4P2M"
+            />
+            @if (reviewForm.controls.bookingNumber.touched && reviewForm.controls.bookingNumber.invalid) {
+              <span class="field-error">Enter a valid booking number.</span>
+            }
+          </label>
+
+          <label class="review-field">
+            <span>Your Review <em class="req">*</em></span>
+            <textarea
+              rows="4"
+              formControlName="comment"
+              placeholder="Tell us about your experience..."
+            ></textarea>
+            @if (reviewForm.controls.comment.touched && reviewForm.controls.comment.invalid) {
+              <span class="field-error">Please share at least 10 characters about your trip.</span>
+            }
+          </label>
+
+          @if (reviewSuccess()) {
+            <p class="success-banner" role="status">{{ reviewSuccess() }}</p>
+          }
+
+          @if (reviewError()) {
+            <p class="error-banner" role="alert">{{ reviewError() }}</p>
+          }
+
+          <button type="submit" class="review-submit-btn" [disabled]="submittingReview()">
+            {{ submittingReview() ? 'Submitting...' : 'Submit Review' }}
+          </button>
+        </form>
+      </section>
+    </div>
+  </section>
+} @else {
+  <section class="not-found">
+    <div class="container">
+      <i class="fa-solid fa-map-pin"></i>
+      <h2>Tour package not found</h2>
+      <p>This package slug isn’t in the current catalog yet or may have been renamed.</p>
+      <a routerLink="/packages" class="back-btn">Back to All Packages</a>
+    </div>
+  </section>
+}
+
+<app-site-footer />

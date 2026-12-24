@@ -1,0 +1,264 @@
+<div class="ur-ai-widget" id="urAiWidget">
+  @if (isOpen()) {
+    <div class="ur-ai-window open ronny-drawer" id="urAiWindow" role="dialog" aria-label="Ronny Travel Assistant">
+      <div class="ur-ai-header ronny-header">
+        <svg class="ur-ai-header-scenery" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0356c2" />
+              <stop offset="50%" stop-color="#127de6" />
+              <stop offset="100%" stop-color="#2293ff" />
+            </linearGradient>
+            <linearGradient id="palmGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#047857" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="120" fill="url(#skyGrad)" />
+          <path d="M0 92 Q100 80 220 90 T400 85 L400 120 L0 120 Z" fill="rgba(255,255,255,0.1)" />
+          <g transform="translate(322, 18)">
+            <path d="M42 102 Q46 58 36 24" stroke="#5c3a21" stroke-width="7" stroke-linecap="round" fill="none" />
+            <path d="M36 24 C18 18, 4 28, 0 40 C14 32, 26 28, 36 24 Z" fill="url(#palmGrad)" />
+            <path d="M36 24 C54 10, 70 14, 78 26 C62 22, 48 22, 36 24 Z" fill="url(#palmGrad)" />
+          </g>
+        </svg>
+
+        <div class="ur-ai-mascot-wrap ronny-identity">
+          <img
+            src="/assets/images/rony-mascot/ronny-mascot.png"
+            alt="Ronny"
+            class="ronny-img-animated"
+          />
+        </div>
+
+        <div class="ur-ai-title">
+          <h3>Ron's Travel &amp; Customer Assistant</h3>
+          <p>Your AI Travel &amp; Customer Service Helper!</p>
+        </div>
+
+        <div class="ur-ai-header-actions">
+          <button type="button" id="urAiMinimizeBtn" aria-label="Minimize Chat" (click)="toggleOpen(false)">
+            <i class="fa-solid fa-minus"></i>
+          </button>
+          <button type="button" class="ronny-close" id="urAiCloseBtn" aria-label="Close Chat" (click)="toggleOpen(false)">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="ur-ai-body ronny-messages" id="urAiBody">
+        @if (!showWelcomeGrid()) {
+          <div class="ur-ai-topic-toolbar" id="urAiTopicToolbar">
+            <button type="button" id="urAiBrowseTopics" class="ur-ai-browse-btn" (click)="restoreWelcome()">
+              <i class="fa-solid fa-grid-2"></i> Browse Topics
+            </button>
+          </div>
+        }
+
+        @for (msg of messages(); track msg.id) {
+          <div class="ur-ai-msg ur-ai-dynamic" [class.user]="msg.sender === 'user'">
+            @if (msg.sender === 'bot') {
+              <div class="ur-ai-msg-avatar"><i class="fa-solid fa-robot"></i></div>
+            }
+            <div class="ur-ai-bubble bubble" [class.bot]="msg.sender === 'bot'" [class.user]="msg.sender === 'user'">
+              @if (msg.tag) {
+                <span class="ur-ai-intent-tag guidance">{{ msg.tag }}</span><br />
+              }
+              <span [innerHTML]="msg.html"></span>
+
+              @if (msg.recommendations?.length) {
+                <div class="ur-chat-tour-list">
+                  @for (tour of msg.recommendations; track tour.name) {
+                    <div class="ur-chat-tour-item">
+                      <strong>{{ tour.name }}</strong>
+                      <span>{{ tour.category }} · {{ tour.highlights }}</span>
+                      <div class="ur-ct-bottom">
+                        <b>From ₱{{ tour.price | number: '1.0-0' }} / person</b>
+                        <a [routerLink]="tour.url">View Details →</a>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (msg.comparison?.length) {
+                <div style="overflow-x: auto">
+                  <table class="ur-ai-comparison">
+                    <thead>
+                      <tr>
+                        <th>Tour</th>
+                        <th>Price</th>
+                        <th>Duration</th>
+                        <th>Highlights</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of msg.comparison; track row.name) {
+                        <tr>
+                          <th>{{ row.name }}</th>
+                          <td>{{ row.price }}</td>
+                          <td>{{ row.category }}</td>
+                          <td>{{ row.highlights }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+
+              @if (msg.openLookupAction) {
+                <button
+                  type="button"
+                  class="ur-ai-action-link"
+                  id="urAiOpenFindBooking"
+                  (click)="openBookingLookup.emit()"
+                >
+                  Open Find My Booking <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              }
+
+              @if (msg.showSupport) {
+                <div class="ur-ai-result-note">
+                  <strong>Need staff assistance?</strong><br />
+                  Reach out through our support channels:
+                </div>
+                <div class="ur-support-links">
+                  <a href="https://m.me/uncleronstravelandtours" target="_blank" rel="noopener" class="msgr">
+                    <i class="fa-brands fa-facebook-messenger"></i> Messenger
+                  </a>
+                  <a href="https://wa.me/639123456789" target="_blank" rel="noopener" class="wa">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                  </a>
+                </div>
+                <a class="ur-ai-action-link" href="tel:+639123456789">
+                  <i class="fa-solid fa-phone"></i> Call +63 912 345 6789
+                </a>
+              }
+            </div>
+          </div>
+
+          @if (msg.choices?.length) {
+            <div class="ur-ai-choice-list ur-ai-dynamic ronny-chips">
+              @for (option of msg.choices; track option) {
+                <button
+                  type="button"
+                  class="ur-ai-choice chip"
+                  [class.primary]="msg.primaryChoice === option"
+                  (click)="handleChoice(msg.id, option)"
+                >
+                  {{ option }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (msg.showDateInput) {
+            <form class="ur-ai-inline-field ur-ai-dynamic" (submit)="submitDate(msg.id, $event)">
+              <input
+                type="date"
+                [min]="todayIso"
+                [ngModel]="dateDraft()"
+                (ngModelChange)="dateDraft.set($event)"
+                name="ronnyDate"
+                required
+              />
+              <button type="submit">Continue</button>
+            </form>
+          }
+        }
+
+        @if (isThinking()) {
+          <div class="ur-ai-thinking ur-ai-dynamic">
+            <span></span><span></span><span></span><small>Ronny is thinking...</small>
+          </div>
+        }
+
+        @if (showWelcomeGrid()) {
+          <div class="ur-ai-quick-grid" id="urAiQuickGrid">
+            @for (card of quickCards; track card.key) {
+              <button type="button" class="ur-quick-card" (click)="beginFlow(card.key)">
+                <span class="ur-qc-icon" [class]="card.tone"><i [class]="card.icon"></i></span>
+                <span class="ur-qc-copy">
+                  <strong>{{ card.title }}</strong>
+                  <small>{{ card.subtitle }}</small>
+                </span>
+              </button>
+            }
+          </div>
+
+          <div class="ur-ai-carousel-section" id="urAiCarouselSection">
+            <div class="ur-ai-carousel-label">
+              <i class="fa-solid fa-sparkles"></i> Popular Suggestions
+            </div>
+            <div class="ur-ai-carousel-track" id="urAiCarouselTrack">
+              @for (item of suggestions; track item.title) {
+                <div class="ur-mini-card">
+                  <span class="ur-mini-badge">{{ item.badge }}</span>
+                  <img [src]="item.image" [alt]="item.title" />
+                  <div class="ur-mini-body">
+                    <h4>{{ item.title }}</h4>
+                    <div class="ur-mini-price">₱{{ item.price }} <span>/ person</span></div>
+                    <a routerLink="/packages" class="ur-mini-btn">View Details →</a>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="ur-ai-footer">
+        <form class="ur-ai-form ronny-input-row" id="urAiForm" (submit)="sendMessage($event)">
+          <input
+            type="text"
+            id="urAiInput"
+            placeholder="Ask Ronny about tours, budget, booking..."
+            [ngModel]="draft()"
+            (ngModelChange)="draft.set($event)"
+            name="ronnyDraft"
+            required
+          />
+          <button type="submit" class="ur-ai-send" aria-label="Send message" [disabled]="!draft().trim()">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+        <div class="ur-ai-privacy">
+          <i class="fa-solid fa-shield-halved"></i> AI Assistant · Info based on approved tour data
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="ur-ai-launcher-row">
+    @if (!isOpen()) {
+      <div class="ur-ai-tooltip" id="urAiTooltip" (click)="toggleOpen(true)">
+        Need help?<br /><strong>Chat with Ronny!</strong>
+      </div>
+    }
+    <button
+      type="button"
+      class="ur-ai-launcher ronny-fab"
+      id="urAiLauncher"
+      aria-label="Open Ronny's Travel Assistant"
+      (click)="toggleOpen()"
+    >
+      <img
+        src="/assets/images/rony-mascot/ronny-mascot.png"
+        alt="Ronny Launcher"
+        width="38"
+        height="38"
+      />
+    </button>
+  </div>
+
+  @if (showScrollTop()) {
+    <button
+      type="button"
+      class="ur-scroll-top-btn"
+      aria-label="Scroll to top"
+      (click)="scrollToTop()"
+    >
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+  }
+</div>

@@ -1,0 +1,59 @@
+.checkout-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.alert {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+.alert-mock {
+  background: #fffbeb;
+  border-color: #f59e0b;
+}
+
+.alert-success {
+  background: #f0fdf4;
+  border-color: #22c55e;
+}
+
+.alert-cancelled {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.method-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.method-option.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primary-btn {
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.error-text {
+  color: #b91c1c;
+  margin: 0;
+}

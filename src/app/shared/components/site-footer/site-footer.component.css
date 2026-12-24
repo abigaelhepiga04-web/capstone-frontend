@@ -1,0 +1,132 @@
+:host {
+  display: block;
+  --navy: #08213d;
+  --navy-dark: #051629;
+  --gold: #ffc400;
+  --white: #ffffff;
+}
+
+.container {
+  width: min(1700px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+footer {
+  background: var(--navy-dark);
+  color: #cdd8e3;
+  padding-top: 60px;
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 18px;
+  overflow: hidden;
+}
+
+.footer-widgets {
+  padding-bottom: 50px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.2fr 1fr;
+  gap: 40px;
+}
+
+.footer-col h3 {
+  color: var(--white);
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+
+.footer-col h3::after {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 2px;
+  background: var(--gold);
+  margin-top: 6px;
+}
+
+.footer-col p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #a3b8cc;
+  margin-bottom: 20px;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 10px;
+}
+
+.footer-socials a {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.footer-socials a:hover {
+  background: #ffc400;
+  color: #08213d;
+  transform: translateY(-3px);
+}
+
+.footer-links,
+.footer-contact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: #a3b8cc;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+}
+
+.footer-contact-list li {
+  display: flex;
+  gap: 12px;
+  font-size: 13.5px;
+  color: #a3b8cc;
+  margin-bottom: 14px;
+}
+
+.footer-contact-list i {
+  color: var(--gold);
+  margin-top: 3px;
+}
+
+.footer-bottom {
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  color: #8da4ba;
+}
+
+@media (max-width: 992px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,54 @@
+.booking-page {
+  max-width: 780px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ref-line {
+  margin: 0;
+}
+
+.lookup-form {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.lookup-hint {
+  margin: 0;
+  color: #475569;
+}
+
+.lookup-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.lookup-row input {
+  flex: 1 1 240px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+}
+
+.lookup-row button {
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.booking-card {
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.error-text {
+  color: #b91c1c;
+  margin: 0;
+}

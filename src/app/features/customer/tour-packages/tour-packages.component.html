@@ -1,0 +1,116 @@
+@if (mode() === 'full' && showControls()) {
+  <section class="filter-bar-wrap catalog-filter-only">
+    <div class="container">
+      <div class="filter-card">
+        <div class="filter-pills" role="tablist" aria-label="Tour categories">
+          @for (cat of categories; track cat.slug) {
+            <button
+              type="button"
+              class="pill"
+              [class.active]="activeCategory() === cat.slug"
+              (click)="selectCategory(cat.slug)"
+            >
+              @if (cat.icon) {
+                <i [class]="cat.icon"></i>
+              }
+              <span>{{ cat.label }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="search"
+            placeholder="Search tours, islands, or highlights..."
+            [value]="searchQuery()"
+            (input)="onSearchInput($any($event.target).value)"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="catalog-section" [class.compact]="mode() === 'featured'">
+  <div class="container">
+    <div class="catalog-meta">
+      <div>
+        <span class="meta-label">
+          {{ mode() === 'featured' ? 'TOP DESTINATIONS' : 'ALL TOUR PACKAGES' }}
+        </span>
+        <h2>{{ activeCategoryLabel() }}</h2>
+      </div>
+
+      @if (mode() === 'full') {
+        <span class="count-pill">{{ filteredPackages().length }} packages</span>
+      } @else {
+        <a class="view-all-link" routerLink="/packages">View All Packages</a>
+      }
+    </div>
+
+    @if (filteredPackages().length > 0) {
+      <div class="package-grid">
+        @for (pkg of filteredPackages(); track pkg.id) {
+          <article
+            #packageCard
+            class="card"
+            [attr.data-refresh]="refreshKey()"
+          >
+            @if (pkg.badge) {
+              <span
+                class="badge"
+                [class.new]="pkg.badge.variant === 'new'"
+                [class.blue]="pkg.badge.variant === 'blue'"
+              >
+                {{ pkg.badge.text }}
+              </span>
+            }
+
+            <img [src]="pkg.image" [alt]="pkg.title" loading="lazy" />
+
+            <div class="card-content">
+              <span class="package-category">{{ pkg.categoryLabel }}</span>
+              <h3>{{ pkg.title }}</h3>
+              <p>{{ pkg.subtitle }}</p>
+
+              @if (pkg.highlights?.length) {
+                <p class="card-highlights">
+                  @for (item of pkg.highlights; track item) {
+                    <span>• {{ item }} </span>
+                  }
+                </p>
+              }
+
+              <div class="package-info">
+                <span><i class="fa-regular fa-clock"></i> {{ pkg.duration }}</span>
+                <span><i class="fa-solid fa-users"></i> {{ pkg.capacity }}</span>
+              </div>
+
+              <div class="price">
+                {{ formatPhp(pkg.pricePhp) }} <small>{{ pkg.priceUnit }}</small>
+              </div>
+
+              <a class="details" [routerLink]="['/packages', pkg.slug]">
+                View Details
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <i class="fa-solid fa-compass"></i>
+        <h3>No matching tour packages</h3>
+        <p>Try switching categories or clearing your search keyword.</p>
+        <button type="button" class="reset-btn" (click)="clearFilters()">
+          Reset Filters
+        </button>
+      </div>
+    }
+  </div>
+</section>
+
+@if (mode() === 'full') {
+  <app-site-footer />
+}

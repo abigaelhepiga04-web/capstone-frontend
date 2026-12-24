@@ -1,0 +1,108 @@
+<section class="hero">
+  <div class="overlay"></div>
+  <img class="hero-image" src="/assets/images/tours/home-bg.jpg" alt="Hero" />
+
+  <div class="container hero-content">
+    <div class="hero-left">
+      <span class="sub-title">Explore Dreams and Discover.</span>
+      <h1>
+        YOUR JOURNEY,<br />
+        OUR PASSION.
+      </h1>
+      <p>
+        Unforgettable destinations.
+        Hassle-free travel.
+        Let us take you there.
+      </p>
+      <div class="hero-buttons">
+        <a href="#packages" class="btn primary">
+          <i class="fa-solid fa-paper-plane"></i>
+          Explore Packages
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="category-filter-section">
+  <div class="container">
+    <div class="filter-card">
+      <div class="filter-left">
+        <div class="filter-pills">
+          @for (pill of filterPills; track pill.slug) {
+            <button
+              type="button"
+              class="pill"
+              [class.active]="activeFilter() === pill.slug"
+              (click)="setFilter(pill.slug)"
+            >
+              @if (pill.icon) {
+                <i [class]="pill.icon"></i>
+              }
+              {{ pill.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="packages">
+  <app-tour-packages
+    mode="featured"
+    [showControls]="false"
+    [selectedCategory]="activeFilter()"
+  />
+</div>
+
+<section class="why-us-section" id="why-us-section">
+  <div class="container">
+    <div class="why-us-header">
+      <span>WHY TRAVEL WITH US</span>
+      <h2>Choose Uncle Ron's</h2>
+    </div>
+    <div class="why-us-grid">
+      @for (item of whyUs; track item.number) {
+        <div class="why-us-card">
+          <div class="why-us-number">{{ item.number }}</div>
+          <div class="why-us-icon"><i [class]="item.icon"></i></div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.text }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="reviews-section" id="reviews-section">
+  <div class="container">
+    <div class="reviews-header">
+      <span class="eyebrow">TRAVELER STORIES</span>
+      <h2>What Our Guests Say</h2>
+      <div class="squiggle"><i class="fa-solid fa-star"></i></div>
+    </div>
+
+    <div class="reviews-grid">
+      @for (item of testimonials; track item.initials) {
+        <div class="testimonial-card">
+          <div class="testimonial-stars">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <i [class]="star <= item.rating ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+            }
+          </div>
+          <p class="testimonial-comment">"{{ item.comment }}"</p>
+          <div class="testimonial-person">
+            <div class="testimonial-avatar">{{ item.initials }}</div>
+            <div>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.tour }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<app-site-footer />
